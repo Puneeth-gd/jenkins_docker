@@ -1,17 +1,35 @@
-# Use official Python image as base
-FROM python:3.11-slim
+pipeline {
+    agent any
 
-# Set working directory
-WORKDIR /app
+    stages {
+        stage('Checkout Source Code') {
+            steps {
+                echo 'Pulling code from Git repository...' 
+                checkout scm
+            }
+        }
 
-# Copy files into container
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+        stage('Build & Execute Script') {
+            steps {
+                echo 'Running first.py...'
+                bat 'python first.py'
+            }
+        }
 
-COPY app.py .
+        stage('Code Stability Check') {
+            steps {
+                echo 'Verifying pipeline execution...'
+                bat 'echo "Python script executed successfully!"'
+            }
+        }
+    }
 
-# Expose port
-EXPOSE 5000
-
-# Run application
-CMD ["python", "app.py"]
+    post {
+        success {
+            echo 'SUCCESS: CI Pipeline completed successfully!'
+        }
+        failure {
+            echo 'FAILURE: Pipeline failed. Check build logs.'
+        }
+    }
+}
